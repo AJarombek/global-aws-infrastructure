@@ -25,10 +25,10 @@ jobs:
     steps:
       - run: echo "Job running on a ${{ runner.os }} server"
 
-      - name: Install Python 3.11
+      - name: Install Python 3.14
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11'
+          python-version: '3.14'
 
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       - name: Black formatting dry run
-        uses: psf/black@e87737140f32d3cd7c44ede75f02dcd58e55820e # 23.9.1
+        uses: psf/black@d90b523343f036139c25bec90a5f3cc13945b33f # 26.12.0
         with:
           options: "--check"
           src: "test"

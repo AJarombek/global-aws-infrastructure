@@ -7,7 +7,7 @@ docker run -d --name mysql \
   -e MYSQL_DATABASE=saintsxctf \
   -e MYSQL_USER=test \
   -e MYSQL_PASSWORD=test \
-  mysql:5.7
+  mysql:8.4
 
 docker container exec -it mysql bash
 

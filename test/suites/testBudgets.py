@@ -4,11 +4,16 @@ Author: Andrew Jarombek
 Date: 2/10/2021
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.budgets import Client as BudgetsClient
-from boto3_type_annotations.sts import Client as STSClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_budgets import BudgetsClient
+    from mypy_boto3_sts import STSClient
 
 
 class TestBudgets(unittest.TestCase):

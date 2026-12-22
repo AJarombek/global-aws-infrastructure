@@ -4,14 +4,18 @@ Author: Andrew Jarombek
 Date: 4/27/2019
 """
 
+from __future__ import annotations
+
 import unittest
-from typing import List
+from typing import TYPE_CHECKING, List
 
 import boto3
-from boto3_type_annotations.route53 import Client as Route53Client
-from boto3_type_annotations.cloudwatch import Client as CloudwatchClient
 
 from aws_test_functions.Route53 import Route53
+
+if TYPE_CHECKING:
+    from mypy_boto3_route53 import Route53Client
+    from mypy_boto3_cloudwatch import CloudWatchClient as CloudwatchClient
 
 
 class TestRoute53(unittest.TestCase):

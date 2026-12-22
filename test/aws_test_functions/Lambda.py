@@ -4,13 +4,18 @@ Author: Andrew Jarombek
 Date: 9/19/2020
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.lambda_ import Client as LambdaClient
 
 from .VPC import VPC
 from .SecurityGroup import SecurityGroup
+
+if TYPE_CHECKING:
+    from mypy_boto3_lambda import LambdaClient
 
 aws_lambda: LambdaClient = boto3.client("lambda", region_name="us-east-1")
 

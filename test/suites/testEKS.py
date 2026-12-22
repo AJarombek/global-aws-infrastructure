@@ -4,16 +4,21 @@ Author: Andrew Jarombek
 Date: 7/2/2020
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.eks import Client as EKSClient
-from boto3_type_annotations.iam import Client as IAMClient
-from boto3_type_annotations.sts import Client as STSClient
-from boto3_type_annotations.ec2 import Client as EC2Client
 
 from aws_test_functions.EC2 import EC2
 from aws_test_functions.VPC import VPC
+
+if TYPE_CHECKING:
+    from mypy_boto3_eks import EKSClient
+    from mypy_boto3_iam import IAMClient
+    from mypy_boto3_sts import STSClient
+    from mypy_boto3_ec2 import EC2Client
 
 
 class TestEKS(unittest.TestCase):

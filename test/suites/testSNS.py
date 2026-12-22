@@ -4,13 +4,17 @@ Author: Andrew Jarombek
 Date: 2/21/2021
 """
 
+from __future__ import annotations
+
 import unittest
 import json
-from typing import List, Dict, Any
+from typing import TYPE_CHECKING, List, Dict, Any
 
 import boto3
-from boto3_type_annotations.sns import Client as SNSClient
-from boto3_type_annotations.sts import Client as STSClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_sns import SNSClient
+    from mypy_boto3_sts import STSClient
 
 
 class TestSNS(unittest.TestCase):

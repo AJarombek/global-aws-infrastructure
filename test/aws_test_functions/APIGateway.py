@@ -4,11 +4,15 @@ Author: Andrew Jarombek
 Date: 11/22/2020
 """
 
+from __future__ import annotations
+
 import unittest
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 import boto3
-from boto3_type_annotations.apigateway import Client as APIGatewayClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_apigateway import APIGatewayClient
 
 apigateway: APIGatewayClient = boto3.client("apigateway", region_name="us-east-1")
 
