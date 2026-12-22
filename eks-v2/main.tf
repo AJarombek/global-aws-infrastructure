@@ -9,12 +9,12 @@ provider "aws" {
 }
 
 terraform {
-  required_version = "~> 1.12.2"
+  required_version = "~> 1.14.5"
 
   required_providers {
-    aws        = "~> 4.61.0"
-    kubernetes = "~> 2.19.0"
-    helm       = "~> 2.9.0"
+    aws        = "~> 6.75.0"
+    kubernetes = "~> 3.6.0"
+    helm       = "~> 3.3.0"
   }
 
   backend "s3" {
@@ -28,7 +28,7 @@ terraform {
 locals {
   public_cidr     = "0.0.0.0/0"
   cluster_name    = "andrew-jarombek-eks-v2"
-  cluster_version = "1.29"
+  cluster_version = "1.37"
   terraform_tag   = "global-aws-infrastructure/eks-v2"
 }
 
@@ -52,14 +52,17 @@ data "aws_subnet" "kubernetes-grandmas-blanket-public-subnet" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "19.12.0"
+  version = "21.31.0"
 
-  cluster_name                          = local.cluster_name
-  cluster_version                       = local.cluster_version
-  cluster_endpoint_private_access       = true
-  cluster_endpoint_public_access        = true
-  cluster_endpoint_public_access_cidrs  = var.cluster_endpoint_public_access_cidrs
-  cluster_additional_security_group_ids = [aws_security_group.eks.id]
+  name                          = local.cluster_name
+  kubernetes_version            = local.cluster_version
+  endpoint_private_access       = true
+  endpoint_public_access        = true
+  endpoint_public_access_cidrs  = var.cluster_endpoint_public_access_cidrs
+  additional_security_group_ids = [aws_security_group.eks.id]
+
+  # The kubernetes and helm providers below authenticate as whoever runs Terraform.
+  enable_cluster_creator_admin_permissions = true
 
   vpc_id = data.aws_vpc.application-vpc.id
   subnet_ids = [
@@ -67,20 +70,26 @@ module "eks" {
     data.aws_subnet.kubernetes-grandmas-blanket-public-subnet.id
   ]
 
-  eks_managed_node_group_defaults = {
-    ami_type               = "AL2_x86_64"
-    disk_size              = 50
-    instance_types         = ["t3.medium"]
-    vpc_security_group_ids = [aws_security_group.eks.id]
-  }
-
   eks_managed_node_groups = {
     eks-prod = {
       min_size     = 1
       max_size     = 3
       desired_size = 2
 
-      instance_types = ["t3.medium"]
+      ami_type               = "AL2023_x86_64_STANDARD"
+      instance_types         = ["t3.medium"]
+      vpc_security_group_ids = [aws_security_group.eks.id]
+
+      block_device_mappings = {
+        xvda = {
+          device_name = "/dev/xvda"
+          ebs = {
+            volume_size = 50
+            volume_type = "gp3"
+          }
+        }
+      }
+
       labels = {
         workload : "production-applications"
       }
@@ -129,10 +138,11 @@ resource "aws_security_group_rule" "rds-outbound-security-group-rule" {
 }
 
 module "lb_role" {
-  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
-  version = "5.16.0"
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
+  version = "6.12.0"
 
-  role_name                              = "${local.cluster_name}-lb"
+  name                                   = "${local.cluster_name}-lb"
+  use_name_prefix                        = false
   attach_load_balancer_controller_policy = true
 
   oidc_providers = {
@@ -155,10 +165,10 @@ provider "kubernetes" {
 }
 
 provider "helm" {
-  kubernetes {
+  kubernetes = {
     host                   = module.eks.cluster_endpoint
     cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)
-    exec {
+    exec = {
       api_version = "client.authentication.k8s.io/v1beta1"
       args        = ["eks", "get-token", "--cluster-name", local.cluster_name]
       command     = "aws"
@@ -166,7 +176,7 @@ provider "helm" {
   }
 }
 
-resource "kubernetes_service_account" "service-account" {
+resource "kubernetes_service_account_v1" "service-account" {
   metadata {
     name      = "aws-load-balancer-controller"
     namespace = "kube-system"
@@ -177,7 +187,7 @@ resource "kubernetes_service_account" "service-account" {
     }
 
     annotations = {
-      "eks.amazonaws.com/role-arn"               = module.lb_role.iam_role_arn
+      "eks.amazonaws.com/role-arn"               = module.lb_role.arn
       "eks.amazonaws.com/sts-regional-endpoints" = "true"
     }
   }
@@ -189,37 +199,34 @@ resource "helm_release" "lb" {
   chart      = "aws-load-balancer-controller"
   namespace  = "kube-system"
 
-  set {
-    name  = "region"
-    value = "us-east-1"
-  }
+  set = [
+    {
+      name  = "region"
+      value = "us-east-1"
+    },
+    {
+      name  = "vpcId"
+      value = data.aws_vpc.application-vpc.id
+    },
+    {
+      name  = "image.repository"
+      value = "602401143452.dkr.ecr.us-east-1.amazonaws.com/amazon/aws-load-balancer-controller"
+    },
+    {
+      name  = "serviceAccount.create"
+      value = "false"
+    },
+    {
+      name  = "serviceAccount.name"
+      value = "aws-load-balancer-controller"
+    },
+    {
+      name  = "clusterName"
+      value = local.cluster_name
+    },
+  ]
 
-  set {
-    name  = "vpcId"
-    value = data.aws_vpc.application-vpc.id
-  }
-
-  set {
-    name  = "image.repository"
-    value = "602401143452.dkr.ecr.us-east-1.amazonaws.com/amazon/aws-load-balancer-controller"
-  }
-
-  set {
-    name  = "serviceAccount.create"
-    value = "false"
-  }
-
-  set {
-    name  = "serviceAccount.name"
-    value = "aws-load-balancer-controller"
-  }
-
-  set {
-    name  = "clusterName"
-    value = local.cluster_name
-  }
-
-  depends_on = [kubernetes_service_account.service-account]
+  depends_on = [kubernetes_service_account_v1.service-account]
 }
 
 #-------------
@@ -244,14 +251,14 @@ resource "aws_iam_role_policy_attachment" "external-dns-role-policy" {
   role       = module.eks.eks_managed_node_groups.eks-prod.iam_role_name
 }
 
-resource "kubernetes_service_account" "external-dns" {
+resource "kubernetes_service_account_v1" "external-dns" {
   metadata {
     name      = "external-dns"
     namespace = "kube-system"
   }
 }
 
-resource "kubernetes_cluster_role" "external-dns" {
+resource "kubernetes_cluster_role_v1" "external-dns" {
   metadata {
     name = "external-dns"
   }
@@ -275,7 +282,7 @@ resource "kubernetes_cluster_role" "external-dns" {
   }
 }
 
-resource "kubernetes_cluster_role_binding" "external-dns" {
+resource "kubernetes_cluster_role_binding_v1" "external-dns" {
   metadata {
     name = "external-dns"
   }
@@ -293,7 +300,7 @@ resource "kubernetes_cluster_role_binding" "external-dns" {
   }
 }
 
-resource "kubernetes_deployment" "external-dns" {
+resource "kubernetes_deployment_v1" "external-dns" {
   metadata {
     name      = "external-dns"
     namespace = "kube-system"
@@ -320,7 +327,7 @@ resource "kubernetes_deployment" "external-dns" {
       spec {
         container {
           name  = "external-dns"
-          image = "bitnami/external-dns:latest"
+          image = "registry.k8s.io/external-dns/external-dns:v0.24.0"
           args = [
             "--source=service",
             "--source=ingress",
@@ -343,7 +350,7 @@ resource "kubernetes_deployment" "external-dns" {
 # Namespaces
 #-----------
 
-resource "kubernetes_namespace" "sandox-namespace" {
+resource "kubernetes_namespace_v1" "sandox-namespace" {
   metadata {
     name = "sandbox"
 
@@ -354,7 +361,7 @@ resource "kubernetes_namespace" "sandox-namespace" {
   }
 }
 
-resource "kubernetes_namespace" "jarombek-com-namespace" {
+resource "kubernetes_namespace_v1" "jarombek-com-namespace" {
   metadata {
     name = "jarombek-com"
 
@@ -365,7 +372,7 @@ resource "kubernetes_namespace" "jarombek-com-namespace" {
   }
 }
 
-resource "kubernetes_namespace" "jarombek-com-dev-namespace" {
+resource "kubernetes_namespace_v1" "jarombek-com-dev-namespace" {
   metadata {
     name = "jarombek-com-dev"
 
@@ -376,7 +383,7 @@ resource "kubernetes_namespace" "jarombek-com-dev-namespace" {
   }
 }
 
-resource "kubernetes_namespace" "saints-xctf-namespace" {
+resource "kubernetes_namespace_v1" "saints-xctf-namespace" {
   metadata {
     name = "saints-xctf"
 
@@ -387,7 +394,7 @@ resource "kubernetes_namespace" "saints-xctf-namespace" {
   }
 }
 
-resource "kubernetes_namespace" "saints-xctf-dev-namespace" {
+resource "kubernetes_namespace_v1" "saints-xctf-dev-namespace" {
   metadata {
     name = "saints-xctf-dev"
 
