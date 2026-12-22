@@ -1,6 +1,6 @@
 {
   "name": "aws-lambda-emails-layer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "AWS Lambda layer for the aws-lambda-emails module",
   "main": "index.js",
   "repository": "https://github.com/AJarombek/global-aws-infrastructure/lambda-layers/aws-lambda-emails-layer",
@@ -10,6 +10,9 @@
     "AWS Lambda"
   ],
   "license": "MIT",
+  "scripts": {
+    "test": "node --test ../test/*.test.js"
+  },
   "dependencies": {
     "aws-lambda-emails": "file:../aws-lambda-emails"
   }
