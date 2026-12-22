@@ -1,5 +1,6 @@
 /**
- * IAM role that lets this repository's GitHub Actions workflows run the infrastructure tests.
+ * IAM roles for this repository's GitHub Actions workflows: one to run the infrastructure tests, and one to deploy
+ * Terraform with the Deploy Infrastructure workflow.
  * Author: Andrew Jarombek
  * Date: 12/22/2026
  */
@@ -191,6 +192,86 @@ resource "aws_iam_role_policy" "github_tests" {
       }
     ]
   })
+}
+
+# Assumed by the Deploy Infrastructure workflow.  Only runs on the main branch can assume it.  It can manage what the
+# workflow's directories create (apps: the VPC; lambda-layers: Lambda layer versions) and read everything else, so
+# Terraform can refresh.  To deploy another directory, add it to the workflow and its permissions here.
+resource "aws_iam_role" "github_deploy" {
+  name = "global-aws-infrastructure-github-deploy"
+  tags = merge(local.tags, { Name = "global-aws-infrastructure-github-deploy" })
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = data.aws_iam_openid_connect_provider.github.arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+            "token.actions.githubusercontent.com:sub" = "repo:AJarombek/global-aws-infrastructure:ref:refs/heads/main"
+          }
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "github_deploy_view_only" {
+  role       = aws_iam_role.github_deploy.name
+  policy_arn = "arn:aws:iam::aws:policy/job-function/ViewOnlyAccess"
+}
+
+resource "aws_iam_role_policy" "github_deploy" {
+  name = "global-aws-infrastructure-github-deploy"
+  role = aws_iam_role.github_deploy.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "TerraformState"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject"]
+        Resource = "arn:aws:s3:::andrew-jarombek-terraform-state/global-aws-infrastructure/*"
+      },
+      {
+        Sid      = "TerraformStateList"
+        Effect   = "Allow"
+        Action   = "s3:ListBucket"
+        Resource = "arn:aws:s3:::andrew-jarombek-terraform-state"
+      },
+      {
+        Sid      = "Vpc"
+        Effect   = "Allow"
+        Action   = "ec2:*"
+        Resource = "*"
+        Condition = {
+          StringEquals = { "aws:RequestedRegion" = "us-east-1" }
+        }
+      },
+      {
+        Sid    = "LambdaLayers"
+        Effect = "Allow"
+        Action = [
+          "lambda:DeleteLayerVersion",
+          "lambda:GetLayerVersion",
+          "lambda:ListLayerVersions",
+          "lambda:ListLayers",
+          "lambda:PublishLayerVersion"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+output "github_deploy_role_arn" {
+  value = aws_iam_role.github_deploy.arn
 }
 
 output "github_tests_role_arn" {
