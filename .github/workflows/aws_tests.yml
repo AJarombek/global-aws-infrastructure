@@ -23,14 +23,14 @@ jobs:
       - run: echo "Job running on a ${{ runner.os }} server"
 
       - name: Check Out Repository Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - run: echo "Checked out branch '${{ github.ref }}' of the ${{ github.repository }} repository"
 
-      - name: Install Python 3.8
-        uses: actions/setup-python@v4
+      - name: Install Python 3.14
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.8'
+          python-version: '3.14'
 
       - name: Install Pipenv Dependencies
         run: |
