@@ -4,12 +4,17 @@ Author: Andrew Jarombek
 Date: 7/1/2020
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.secretsmanager import Client as SecretsManagerClient
 
 from aws_test_functions.SecretsManager import SecretsManager
+
+if TYPE_CHECKING:
+    from mypy_boto3_secretsmanager import SecretsManagerClient
 
 
 class TestSecretsManager(unittest.TestCase):

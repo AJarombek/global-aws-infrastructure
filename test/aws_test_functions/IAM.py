@@ -4,8 +4,13 @@ Author: Andrew Jarombek
 Date: 9/19/2020
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import boto3
-from boto3_type_annotations.iam import Client as IAMClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_iam import IAMClient
 
 iam: IAMClient = boto3.client("iam")
 

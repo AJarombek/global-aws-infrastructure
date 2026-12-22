@@ -4,13 +4,17 @@ Author: Andrew Jarombek
 Date: 8/16/2021
 """
 
+from __future__ import annotations
+
 import unittest
 import json
-from typing import Dict, Any
+from typing import TYPE_CHECKING, Dict, Any
 
 import boto3
-from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.sts import Client as STSClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3 import S3Client
+    from mypy_boto3_sts import STSClient
 
 
 class TestFileVault(unittest.TestCase):

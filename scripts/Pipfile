@@ -8,10 +8,10 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [dev-packages]
+boto3-stubs = {version = ">=1.45.7", extras = ["ce"]}
 
 [packages]
-boto3 = ">=1.14.15"
-boto3_type_annotations = ">=0.3.1"
+boto3 = ">=1.45.7"
 
 [requires]
-python_version = "3.8"
+python_version = "3.14"

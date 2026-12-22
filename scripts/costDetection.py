@@ -4,12 +4,16 @@ Author: Andrew Jarombek
 Date: 7/4/2020
 """
 
+from __future__ import annotations
+
 from datetime import datetime, timedelta
-from typing import List
+from typing import TYPE_CHECKING, List
 from functools import reduce
 
 import boto3
-from boto3_type_annotations.ce import Client as CEClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_ce import CostExplorerClient as CEClient
 
 
 def main():

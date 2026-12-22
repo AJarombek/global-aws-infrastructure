@@ -4,14 +4,19 @@ Author: Andrew Jarombek
 Date: 7/18/2021
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.lambda_ import Client as LambdaClient
-from boto3_type_annotations.events import Client as EventClient
 
 from aws_test_functions.Lambda import Lambda
 from aws_test_functions.CloudWatchLogs import CloudWatchLogs
+
+if TYPE_CHECKING:
+    from mypy_boto3_lambda import LambdaClient
+    from mypy_boto3_events import EventBridgeClient as EventClient
 
 
 class TestLambda(unittest.TestCase):

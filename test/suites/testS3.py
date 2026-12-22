@@ -4,13 +4,18 @@ Author: Andrew Jarombek
 Date: 4/27/2019
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.sts import Client as STSClient
-from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.s3control import Client as S3ControlClient
-from boto3_type_annotations.cloudfront import Client as CloudfrontClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_sts import STSClient
+    from mypy_boto3_s3 import S3Client
+    from mypy_boto3_s3control import S3ControlClient
+    from mypy_boto3_cloudfront import CloudFrontClient as CloudfrontClient
 
 
 class TestS3(unittest.TestCase):

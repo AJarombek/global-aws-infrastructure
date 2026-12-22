@@ -4,13 +4,17 @@ Author: Andrew Jarombek
 Date: 3/11/2023
 """
 
+from __future__ import annotations
+
 import unittest
-from typing import Dict, Any
+from typing import TYPE_CHECKING, Dict, Any
 
 import boto3
-from boto3_type_annotations.config import Client as ConfigClient
-from boto3_type_annotations.s3 import Client as S3Client
-from boto3_type_annotations.iam import Client as IAMClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_config import ConfigServiceClient as ConfigClient
+    from mypy_boto3_s3 import S3Client
+    from mypy_boto3_iam import IAMClient
 
 
 class TestConfig(unittest.TestCase):

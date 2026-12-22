@@ -4,11 +4,15 @@ Author: Andrew Jarombek
 Date: 1/30/2021
 """
 
+from __future__ import annotations
+
 import unittest
-from typing import List
+from typing import TYPE_CHECKING, List
 
 import boto3
-from boto3_type_annotations.lambda_ import Client as LambdaClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_lambda import LambdaClient
 
 
 class TestLambdaLayers(unittest.TestCase):

@@ -4,13 +4,17 @@ Author: Andrew Jarombek
 Date: 12/31/2021
 """
 
+from __future__ import annotations
+
 import unittest
-from typing import Dict, List, Any
+from typing import TYPE_CHECKING, Dict, List, Any
 
 import boto3
-from boto3_type_annotations.sts import Client as STSClient
-from boto3_type_annotations.ssm import Client as SSMClient
-from boto3_type_annotations.kms import Client as KMSClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_sts import STSClient
+    from mypy_boto3_ssm import SSMClient
+    from mypy_boto3_kms import KMSClient
 
 
 class TestLambda(unittest.TestCase):

@@ -4,8 +4,13 @@ Author: Andrew Jarombek
 Date: 7/1/2020
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import boto3
-from boto3_type_annotations.secretsmanager import Client as SecretsManagerClient
+
+if TYPE_CHECKING:
+    from mypy_boto3_secretsmanager import SecretsManagerClient
 
 secrets_manager: SecretsManagerClient = boto3.client("secretsmanager")
 

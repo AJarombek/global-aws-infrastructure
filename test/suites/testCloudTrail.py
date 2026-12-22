@@ -4,11 +4,16 @@ Author: Andrew Jarombek
 Date: 2/9/2021
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 import unittest
 
 import boto3
-from boto3_type_annotations.cloudtrail import Client as CloudTrailClient
-from boto3_type_annotations.s3 import Client as S3Client
+
+if TYPE_CHECKING:
+    from mypy_boto3_cloudtrail import CloudTrailClient
+    from mypy_boto3_s3 import S3Client
 
 
 class TestCloudTrail(unittest.TestCase):
