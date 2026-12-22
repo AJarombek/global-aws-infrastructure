@@ -1,6 +1,7 @@
 ### Overview
 
-> ⚠️ Currently disabled due to AWS Config pricing.  S3 bucket still exists, but no AWS Config rules are enabled.
+> ⚠️ Currently disabled due to AWS Config pricing.  No AWS Config rules are enabled, and the `aws-config-jarombek` S3
+> bucket has been deleted, although `main.tf` still defines it.
 
 AWS Config infrastructure, for auditing my AWS account.
 

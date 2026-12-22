@@ -142,6 +142,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(1, len(policies))
         self.assertEqual("AWS_ConfigRole", policies[0].get("PolicyName"))
 
+    @unittest.skip("AWS Config disabled, and its bucket deleted")
     def test_s3_bucket_exists(self) -> None:
         """
         Test if an S3 bucket for aws-config-jarombek exists
@@ -149,6 +150,7 @@ class TestConfig(unittest.TestCase):
         s3_bucket = self.s3.list_objects(Bucket="aws-config-jarombek")
         return s3_bucket.get("Name") == "aws-config-jarombek"
 
+    @unittest.skip("AWS Config disabled, and its bucket deleted")
     def test_s3_bucket_properly_tagged(self) -> None:
         """
         Test if the S3 bucket aws-config-jarombek has proper tags
