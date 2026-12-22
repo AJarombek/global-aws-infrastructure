@@ -1,0 +1,103 @@
+# GitHub Action for planning and applying a Terraform directory from main, with the OIDC role in iam-github.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+name: Deploy Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      directory:
+        description: 'Terraform directory to deploy'
+        required: true
+        type: choice
+        options:
+          - apps
+          - lambda-layers
+      action:
+        description: 'plan, or plan and then apply that plan'
+        required: true
+        type: choice
+        default: plan
+        options:
+          - plan
+          - apply
+
+# One deploy at a time, since the Terraform state isn't locked.
+concurrency:
+  group: deploy-infrastructure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    # The role in iam-github can only be assumed on the main branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      id-token: write   # required for OIDC
+      contents: read
+
+    defaults:
+      run:
+        working-directory: ${{ github.event.inputs.directory }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # lambda-layers builds its layers with npm.
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Read the Terraform Version
+        id: version
+        run: |
+          version=$(sed -n 's/^ *required_version *= *"\(.*\)"/\1/p' main.tf | head -1)
+          echo "Terraform $version"
+          echo "terraform=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.version.outputs.terraform }}
+          terraform_wrapper: false
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::739088120071:role/global-aws-infrastructure-github-deploy
+          aws-region: us-east-1
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Plan
+        run: terraform plan -input=false -out=tfplan
+
+      # Applying never deletes or replaces a resource that holds data.  Change those by hand.
+      - name: Check for Stateful Deletes
+        if: github.event.inputs.action == 'apply'
+        run: |
+          terraform show -json tfplan | jq -r '
+            .resource_changes[]?
+            | select(.change.actions | index("delete"))
+            | select(.type | test("^aws_(db_instance|rds_cluster|s3_bucket|dynamodb_table|secretsmanager_secret|kms_key|cognito_user_pool|ecr_repository|route53_zone|efs_file_system|ebs_volume)$"))
+            | .address' > stateful-deletes.txt
+          if [[ -s stateful-deletes.txt ]]; then
+            echo "::error::The plan deletes or replaces resources that hold data, so it won't be applied:"
+            cat stateful-deletes.txt
+            exit 1
+          fi
+
+      - name: Terraform Apply
+        if: github.event.inputs.action == 'apply'
+        run: terraform apply -input=false tfplan
