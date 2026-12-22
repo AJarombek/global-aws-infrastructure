@@ -9,37 +9,42 @@ on:
 
 jobs:
   k8s_tests:
+    # The IAM role (iam-github) can only be assumed on the main branch, so other branches skip this job.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
+    permissions:
+      id-token: write   # required for OIDC
+      contents: read
+
     steps:
       - run: echo "Job running on a ${{ runner.os }} server"
 
       - name: Check Out Repository Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - run: echo "Checked out branch '${{ github.ref }}' of the ${{ github.repository }} repository"
 
-      - uses: keithweaver/aws-s3-github-action@v1.0.0
-        with:
-          command: cp
-          source: s3://andrew-jarombek-file-vault/kubeconfig_andrew-jarombek-eks-cluster
-          destination: ./test-k8s/kubeconfig
-          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws_region: us-east-1
-
       - name: Set up Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.20.4
+          cache: false
 
-      - name: Install AWS IAM Authenticator
-        uses: prepor/action-aws-iam-authenticator@master
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::739088120071:role/global-aws-infrastructure-github-tests
+          aws-region: us-east-1
+
+      # The kubeconfig file gets its tokens from `aws eks get-token`, so aws-iam-authenticator isn't needed.
+      - name: Create KubeConfig
+        run: aws eks update-kubeconfig --region us-east-1 --name andrew-jarombek-eks-v2 --kubeconfig ./kubeconfig
+        working-directory: ./test-k8s
 
       - name: Test
         run: go test --kubeconfig ./kubeconfig
         working-directory: ./test-k8s
-        env:
-          AWS_DEFAULT_REGION: us-east-1
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
