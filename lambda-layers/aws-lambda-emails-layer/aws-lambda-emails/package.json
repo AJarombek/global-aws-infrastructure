@@ -1,0 +1,19 @@
+{
+  "name": "aws-lambda-emails",
+  "version": "1.0.0",
+  "description": "Reusable module which facilitates sending emails with AWS Lambda",
+  "main": "index.js",
+  "repository": "https://github.com/AJarombek/global-aws-infrastructure/tree/main/lambda-layers/aws-lambda-emails-layer/aws-lambda-emails",
+  "author": "Andrew Jarombek",
+  "license": "MIT",
+  "keywords": [
+    "NodeJS",
+    "AWS Lambda"
+  ],
+  "dependencies": {
+    "aws-sdk": "^2.254.1",
+    "juice": "^4.3.1",
+    "nodemailer": "^4.6.5"
+  },
+  "typings": "./index.d.ts"
+}

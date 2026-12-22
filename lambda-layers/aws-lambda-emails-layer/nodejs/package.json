@@ -1,7 +1,7 @@
 {
   "name": "aws-lambda-emails-layer",
   "version": "1.0.0",
-  "description": "AWS Lambda layer for the aws-lambda-emails repository",
+  "description": "AWS Lambda layer for the aws-lambda-emails module",
   "main": "index.js",
   "repository": "https://github.com/AJarombek/global-aws-infrastructure/lambda-layers/aws-lambda-emails-layer",
   "author": "Andrew Jarombek <andrew@jarombek.com>",
@@ -11,6 +11,6 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "aws-lambda-emails": "git://github.com/ajarombek/aws-lambda-emails.git#v1.0.0"
+    "aws-lambda-emails": "file:../aws-lambda-emails"
   }
 }

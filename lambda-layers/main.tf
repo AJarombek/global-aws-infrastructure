@@ -46,7 +46,7 @@ data "archive_file" "upload-picture-layer-zip" {
 
 resource "null_resource" "aws-lambda-emails-layer-zip" {
   provisioner "local-exec" {
-    command = "cd aws-lambda-emails-layer/nodejs && npm install && cd .. && zip -r9 ../aws-lambda-emails-layer.zip nodejs"
+    command = "cd aws-lambda-emails-layer/nodejs && npm install --install-links && cd .. && zip -r9 ../aws-lambda-emails-layer.zip nodejs"
   }
 }
 
