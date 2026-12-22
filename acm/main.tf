@@ -44,7 +44,7 @@ data "aws_route53_zone" "jarombek-io-zone" {
 #--------------------------
 
 module "jarombek-io-acm-certificate" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/acm-certificate?ref=v0.2.13"
+  source = "../modules/acm-certificate"
 
   # Mandatory arguments
   name              = "jarombek-io-acm-certificate"

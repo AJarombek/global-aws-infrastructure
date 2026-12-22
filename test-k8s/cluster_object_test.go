@@ -8,7 +8,7 @@ package main
 
 import (
 	"context"
-	k8sfuncs "github.com/ajarombek/cloud-modules/kubernetes-test-functions"
+	k8sfuncs "github.com/ajarombek/global-k8s-infrastructure-tests/k8sfuncs"
 	v1meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"testing"
 )

@@ -146,7 +146,7 @@ terraform {
 }
 
 module "application-vpc" {
-  source = "github.com/ajarombek/cloud-modules//terraform-modules/vpc?ref=v0.2.14"
+  source = "../modules/vpc"
 
   # Mandatory arguments
   name     = "application"

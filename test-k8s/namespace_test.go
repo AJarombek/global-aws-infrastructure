@@ -7,7 +7,7 @@
 package main
 
 import (
-	k8sfuncs "github.com/ajarombek/cloud-modules/kubernetes-test-functions"
+	k8sfuncs "github.com/ajarombek/global-k8s-infrastructure-tests/k8sfuncs"
 	"testing"
 )
 

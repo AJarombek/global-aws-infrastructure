@@ -33,6 +33,7 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `file-vault`      | Terraform scripts for an S3 bucket that serves as a vault for secure files. |
 | `lambda`          | Terraform scripts for AWS Lambda functions.                                 |
 | `lambda-layers`   | AWS Lambda Layer source code and Terraform scripts.                         |
+| `modules`         | Reusable Terraform modules, formerly in the `cloud-modules` repository.     |
 | `parameter-store` | Terraform scripts for System Manager Parameter Store secrets.               |
 | `route53`         | Terraform scripts for creating DNS records for the account.                 |
 | `s3`              | Terraform scripts for global S3 assets.                                     |

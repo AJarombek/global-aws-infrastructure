@@ -7,7 +7,6 @@ module github.com/ajarombek/global-k8s-infrastructure-tests
 go 1.20
 
 require (
-	github.com/ajarombek/cloud-modules/kubernetes-test-functions v0.2.16
 	k8s.io/api v0.27.0
 	k8s.io/apimachinery v0.27.0
 	k8s.io/client-go v0.27.0
@@ -52,6 +51,3 @@ require (
 	sigs.k8s.io/structured-merge-diff/v4 v4.2.3 // indirect
 	sigs.k8s.io/yaml v1.3.0 // indirect
 )
-
-// For local use - replace the github repository module with a local path.
-// replace github.com/ajarombek/cloud-modules/kubernetes-test-functions => ../../cloud-modules/kubernetes-test-functions

@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "d481fc9ebacf95aad6c427cd81858471211341867f902d5de50ce622a761140c"
+            "sha256": "b2151569411dc7a2237b3098c8a4da8f145197f52e02026fe11efdd0677abf22"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -16,11 +16,6 @@
         ]
     },
     "default": {
-        "aws-test-functions": {
-            "git": "https://github.com/ajarombek/cloud-modules.git",
-            "ref": "e64702b2b67899b15dec2a8ea2d24ef588ae1336",
-            "subdirectory": "aws-test-functions"
-        },
         "boto3": {
             "hashes": [
                 "sha256:0dfa2fc96ccafce4feb23044d6cba8b25075ad428a0c450d369d099c6a1059d2",
