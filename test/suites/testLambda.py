@@ -30,7 +30,7 @@ class TestLambda(unittest.TestCase):
             test_case=self,
             function_name="AWSDailyCost",
             handler="lambda.handler",
-            runtime="python3.8",
+            runtime="python3.14",
             memory_size=128,
             env_vars=None,
         )
