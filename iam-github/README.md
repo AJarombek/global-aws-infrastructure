@@ -1,7 +1,13 @@
 ### Overview
 
-The IAM role that this repository's `AWS Tests` and `Kubernetes Tests` GitHub Actions workflows assume with OpenID
-Connect (OIDC), instead of using access keys saved in GitHub.
+The IAM roles that this repository's GitHub Actions workflows assume with OpenID Connect (OIDC), instead of using
+access keys saved in GitHub:
+
+* `global-aws-infrastructure-github-tests`: read-only, for the `AWS Tests` and `Kubernetes Tests` workflows.
+* `global-aws-infrastructure-github-deploy`: for the `Deploy Infrastructure` workflow.  It can manage what that
+  workflow's directories create (`apps`: the VPC; `lambda-layers`: Lambda layer versions), plus read everything else so
+  Terraform can refresh.  To deploy another directory, add it to the workflow's `directory` options and its permissions
+  to `main.tf`.
 
 * Only workflow runs on the `main` branch can assume the role, so the test jobs are skipped for pull requests and other
   branches.
