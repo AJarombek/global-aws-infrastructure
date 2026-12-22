@@ -255,40 +255,23 @@ class TestSaintsxctfComApp(unittest.TestCase):
         :param egress: Egress rules for the security group
         :return: True if the security group rules exist as expected, False otherwise
         """
-        ingress_80 = SecurityGroup.validate_sg_rule_cidr(
-            ingress[0], "tcp", 80, 80, "0.0.0.0/0"
-        )
-        ingress_22 = SecurityGroup.validate_sg_rule_cidr(
-            ingress[1], "tcp", 22, 22, "0.0.0.0/0"
-        )
-        ingress_neg1 = SecurityGroup.validate_sg_rule_cidr(
-            ingress[2], "icmp", -1, -1, "0.0.0.0/0"
-        )
-        ingress_443 = SecurityGroup.validate_sg_rule_cidr(
-            ingress[3], "tcp", 443, 443, "0.0.0.0/0"
-        )
-        ingress_9418 = SecurityGroup.validate_sg_rule_cidr(
-            ingress[4], "tcp", 9418, 9418, "0.0.0.0/0"
-        )
 
-        egress_80 = SecurityGroup.validate_sg_rule_cidr(
-            egress[0], "tcp", 80, 80, "0.0.0.0/0"
-        )
-        egress_neg1 = SecurityGroup.validate_sg_rule_cidr(
-            egress[1], "-1", 0, 0, "0.0.0.0/0"
-        )
-        egress_443 = SecurityGroup.validate_sg_rule_cidr(
-            egress[2], "tcp", 443, 443, "0.0.0.0/0"
-        )
+        def rule_exists(rules: list, protocol: str, port: int) -> bool:
+            # AWS doesn't guarantee the order of the rules, so look for a match anywhere in the list
+            return any(
+                SecurityGroup.validate_sg_rule_cidr(
+                    rule, protocol, port, port, "0.0.0.0/0"
+                )
+                for rule in rules
+            )
 
-        self.assertTrue(len(ingress) == 5)
-        self.assertTrue(ingress_80)
-        self.assertTrue(ingress_22)
-        self.assertTrue(ingress_9418)
-        self.assertTrue(ingress_443)
-        self.assertTrue(ingress_neg1)
+        # Only HTTP, HTTPS, and ping are open to the internet
+        self.assertTrue(len(ingress) == 3)
+        self.assertTrue(rule_exists(ingress, "tcp", 80))
+        self.assertTrue(rule_exists(ingress, "tcp", 443))
+        self.assertTrue(rule_exists(ingress, "icmp", -1))
 
         self.assertTrue(len(egress) == 3)
-        self.assertTrue(egress_80)
-        self.assertTrue(egress_neg1)
-        self.assertTrue(egress_443)
+        self.assertTrue(rule_exists(egress, "tcp", 80))
+        self.assertTrue(rule_exists(egress, "-1", 0))
+        self.assertTrue(rule_exists(egress, "tcp", 443))
