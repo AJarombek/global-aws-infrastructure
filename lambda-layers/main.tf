@@ -9,12 +9,12 @@ provider "aws" {
 }
 
 terraform {
-  required_version = "~> 1.3.9"
+  required_version = "~> 1.14.5"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.57.1"
+      version = "~> 6.75.0"
     }
     archive = {
       source  = "hashicorp/archive"

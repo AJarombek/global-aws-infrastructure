@@ -205,7 +205,7 @@ resource "aws_route_table" "routing-table-private" {
 resource "aws_eip" "nat-elastic-ip" {
   count = local.nat_gateway
 
-  vpc = true
+  domain = "vpc"
 }
 
 resource "aws_nat_gateway" "nat-gateway" {
