@@ -9,11 +9,10 @@ provider "aws" {
 }
 
 terraform {
-  required_version = "~> 1.3.9"
+  required_version = "~> 1.14.5"
 
   required_providers {
-    aws      = "~> 4.58.0"
-    template = "~> 2.2.0"
+    aws = "~> 6.75.0"
   }
 
   backend "s3" {
@@ -25,14 +24,6 @@ terraform {
 }
 
 data "aws_caller_identity" "current" {}
-
-data "template_file" "cloud-trail-s3-bucket-policy" {
-  template = file("bucket-policy.json")
-
-  vars = {
-    ACCOUNT_ID = data.aws_caller_identity.current.account_id
-  }
-}
 
 resource "aws_cloudtrail" "trail" {
   name           = "andrew-jarombek-cloudtrail"
@@ -85,7 +76,7 @@ resource "aws_s3_bucket" "andrew-jarombek-cloud-trail" {
 
 resource "aws_s3_bucket_policy" "andrew-jarombek-cloud-trail-policy" {
   bucket = aws_s3_bucket.andrew-jarombek-cloud-trail.id
-  policy = data.template_file.cloud-trail-s3-bucket-policy.rendered
+  policy = templatefile("bucket-policy.json", { ACCOUNT_ID = data.aws_caller_identity.current.account_id })
 }
 
 resource "aws_s3_bucket_public_access_block" "andrew-jarombek-cloud-trail" {

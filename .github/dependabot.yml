@@ -1,0 +1,51 @@
+# Dependabot version updates for the Terraform stacks, Python tests and scripts, Lambda layers, Go tests and workflows.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+version: 2
+updates:
+  - package-ecosystem: terraform
+    directories:
+      - "/**"
+    schedule:
+      interval: monthly
+    groups:
+      terraform:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directories:
+      - "/test"
+      - "/scripts"
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directories:
+      - "/lambda-layers/aws-lambda-emails-layer/aws-lambda-emails"
+      - "/lambda-layers/aws-lambda-emails-layer/nodejs"
+      - "/lambda-layers/upload-picture-layer/nodejs"
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+
+  - package-ecosystem: gomod
+    directory: "/test-k8s"
+    schedule:
+      interval: monthly
+    groups:
+      go:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
