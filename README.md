@@ -13,8 +13,11 @@ repositories are referenced in separate directories and README.md files.
 
 ```bash
 # Run a specific GitHub Actions workflow, detecting the event type automatically
-act -W '.github/workflows/aws_tests.yml' --detect-event
+act -W '.github/workflows/terraform.yml' --detect-event
 ```
+
+The `AWS Tests` and `Kubernetes Tests` workflows get their AWS credentials from GitHub's OIDC provider, so they only run
+on GitHub.  To run those tests locally, see the README files in `test` and `test-k8s`.
 
 ### Directories
 
@@ -31,6 +34,7 @@ act -W '.github/workflows/aws_tests.yml' --detect-event
 | `dockerfiles`     | Reusable dockerfiles used throughout my infrastructure.                     |
 | `eks-v2`          | Terraform and Kubernetes configuration for an EKS v2 cluster.               |
 | `file-vault`      | Terraform scripts for an S3 bucket that serves as a vault for secure files. |
+| `iam-github`      | IAM role used by GitHub Actions to test the infrastructure.                 |
 | `lambda`          | Terraform scripts for AWS Lambda functions.                                 |
 | `lambda-layers`   | AWS Lambda Layer source code and Terraform scripts.                         |
 | `modules`         | Reusable Terraform modules, formerly in the `cloud-modules` repository.     |

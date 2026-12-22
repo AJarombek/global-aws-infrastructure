@@ -15,6 +15,9 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   black_formatting:
     runs-on: ubuntu-latest
@@ -23,15 +26,17 @@ jobs:
       - run: echo "Job running on a ${{ runner.os }} server"
 
       - name: Install Python 3.11
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Black formatting dry run
-        uses: psf/black@23.9.1
+        uses: psf/black@e87737140f32d3cd7c44ede75f02dcd58e55820e # 23.9.1
         with:
           options: "--check"
           src: "test"
