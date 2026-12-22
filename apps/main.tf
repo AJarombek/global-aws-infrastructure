@@ -28,22 +28,6 @@ locals {
       cidr_blocks = local.public_cidr
     },
     {
-      # Inbound traffic for Jenkins
-      type        = "ingress"
-      from_port   = 9418
-      to_port     = 9418
-      protocol    = "tcp"
-      cidr_blocks = local.public_cidr
-    },
-    {
-      # Inbound traffic for SSH
-      type        = "ingress"
-      from_port   = 22
-      to_port     = 22
-      protocol    = "tcp"
-      cidr_blocks = local.public_cidr
-    },
-    {
       # Inbound traffic for ping
       type        = "ingress"
       from_port   = -1
@@ -185,4 +169,39 @@ module "application-vpc" {
 
   enable_security_groups = true
   sg_rules               = local.vpc_sg_rules
+}
+
+#-----------------------------------------------------------------------------------------
+# Security group rules moved from list indexes to keys.  The old rules at index 2 (Jenkins)
+# and 3 (SSH) aren't moved, so they are the only rules destroyed.
+#-----------------------------------------------------------------------------------------
+
+moved {
+  from = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule[0]
+  to   = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule["ingress-tcp-80-80-0.0.0.0/0"]
+}
+
+moved {
+  from = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule[1]
+  to   = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule["ingress-tcp-443-443-0.0.0.0/0"]
+}
+
+moved {
+  from = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule[4]
+  to   = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule["ingress-icmp--1--1-0.0.0.0/0"]
+}
+
+moved {
+  from = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule[5]
+  to   = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule["egress--1-0-0-0.0.0.0/0"]
+}
+
+moved {
+  from = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule[6]
+  to   = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule["egress-tcp-80-80-0.0.0.0/0"]
+}
+
+moved {
+  from = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule[7]
+  to   = module.application-vpc.module.vpc-security.aws_security_group_rule.security-rule["egress-tcp-443-443-0.0.0.0/0"]
 }

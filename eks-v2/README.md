@@ -8,7 +8,14 @@ V2 Terraform infrastructure for building an EKS cluster.
 
 **Build the Infrastructure**
 
+The cluster's public API endpoint only accepts traffic from the CIDR blocks in `cluster_endpoint_public_access_cidrs`, 
+which has no default.  Include the public IP address of the machine running Terraform and `kubectl`, since both connect 
+to this endpoint.  This repository is public, so set the variable in your shell instead of committing it.
+
 ```bash
+# Allow your current IP address to reach the cluster's public endpoint.
+export TF_VAR_cluster_endpoint_public_access_cidrs="[\"$(curl -s https://checkip.amazonaws.com)/32\"]"
+
 # Create the infrastructure.
 terraform init
 terraform validate
@@ -27,6 +34,13 @@ terraform destroy -auto-approve
 aws eks update-kubeconfig --region us-east-1 --name andrew-jarombek-eks-v2
 ```
 
+If `kubectl` times out, your public IP address probably changed.  Export the variable again, then update only the 
+cluster, since planning the Kubernetes resources also needs the endpoint.
+
+```bash
+terraform apply -target=module.eks
+```
+
 **Debugging a Pod**
 
 ```bash
@@ -42,6 +56,7 @@ kubectl logs -f my-pod-name -n my-namespace
 | Filename                   | Description                                  |
 |----------------------------|----------------------------------------------|
 | `main.tf`                  | Terraform configuration for the EKS cluster. |
+| `var.tf`                   | Variables used in the EKS configuration.     |
 | `external-dns-policy.json` | AWS IAM Policy for External DNS.             |
 
 ### Resources

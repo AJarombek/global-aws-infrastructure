@@ -58,6 +58,7 @@ module "eks" {
   cluster_version                       = local.cluster_version
   cluster_endpoint_private_access       = true
   cluster_endpoint_public_access        = true
+  cluster_endpoint_public_access_cidrs  = var.cluster_endpoint_public_access_cidrs
   cluster_additional_security_group_ids = [aws_security_group.eks.id]
 
   vpc_id = data.aws_vpc.application-vpc.id
@@ -125,16 +126,6 @@ resource "aws_security_group_rule" "rds-outbound-security-group-rule" {
   cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.eks.id
   description       = "Outbound access to RDS instances from the worker nodes."
-}
-
-resource "aws_security_group_rule" "rds-inbound-security-group-rule" {
-  type              = "ingress"
-  from_port         = 3306
-  to_port           = 3306
-  protocol          = "TCP"
-  cidr_blocks       = ["0.0.0.0/0"]
-  security_group_id = aws_security_group.eks.id
-  description       = "Inbound access from RDS instances to the worker nodes."
 }
 
 module "lb_role" {
