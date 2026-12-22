@@ -4,10 +4,16 @@
  * @since 5/23/2020
  */
 
-const AWS = require('aws-sdk');
+const fs = require('node:fs');
+const { GetSecretValueCommand, SecretsManagerClient } = require('@aws-sdk/client-secrets-manager');
+const cssInline = require('@css-inline/css-inline-wasm');
 const nodemailer = require('nodemailer');
-const fs = require('fs');
-const juice = require('juice');
+
+const secretsManager = new SecretsManagerClient({ region: 'us-east-1' });
+
+const cssInlineReady = cssInline.initWasm({
+    module_or_path: fs.readFileSync(require.resolve('@css-inline/css-inline-wasm/index_bg.wasm'))
+});
 
 /**
  * Main function to configure and send an email.
@@ -19,9 +25,11 @@ const juice = require('juice');
  * @param replacementValues Values in the HTML file to replace.  The name of the properties in the
  * object matches values in the html to replace.  These properties values are the
  * replacement values.
+ * @return {Promise<void>} Resolves once Gmail accepts the email.  Functions must await it, since AWS Lambda
+ * stops a function when its handler finishes.
  */
-function send(subject, to="andrew@jarombek.com", attachments = [], htmlFilename="email",
-                   cssFilename="email", replacementValues = {}) {
+async function send(subject, to="andrew@jarombek.com", attachments = [], htmlFilename="email",
+                    cssFilename="email", replacementValues = {}) {
 
     // Read the contents of the HTML and CSS files to send with the email
     let html = fs.readFileSync(`./${htmlFilename}.html`, 'utf8');
@@ -32,23 +40,31 @@ function send(subject, to="andrew@jarombek.com", attachments = [], htmlFilename=
         html = replace(html, key, replacementValues[key]);
     }
 
-    // Inline the CSS styles in the HTML document
-    const styledHtml = juice.inlineContent(html, css);
+    const styledHtml = await inlineCss(html, css);
 
-    console.info(styledHtml);
+    const { SecretString } = await secretsManager.send(
+        new GetSecretValueCommand({ SecretId: 'google-account-secret' })
+    );
+    const { password } = JSON.parse(SecretString);
 
-    const secretsManager = new AWS.SecretsManager({ region: 'us-east-1' });
-    secretsManager.getSecretValue({ SecretId: 'google-account-secret' }, (err, data) => {
-        if (err) {
-            console.error(err);
-        } else {
-            const { SecretString } = data;
-            const secretObject = JSON.parse(SecretString);
-            const password = secretObject.password;
+    await sendMail(createTransport(password), subject, to, attachments, styledHtml);
+    console.info(`Sent email: ${subject}`);
+}
 
-            const transport = createTransport(password);
-            sendMail(transport, subject, to, attachments, styledHtml);
-        }
+/**
+ * Inline CSS styles in an HTML document, since most email clients ignore stylesheets.
+ * @param html HTML document to style.  Its own style and link tags are left alone.
+ * @param css Styles to inline.
+ * @return {Promise<string>} The styled HTML document.
+ */
+async function inlineCss(html, css) {
+    await cssInlineReady;
+    return cssInline.inline(html, {
+        extraCss: css,
+        inlineStyleTags: false,
+        keepStyleTags: true,
+        keepLinkTags: true,
+        loadRemoteStylesheets: false
     });
 }
 
@@ -69,24 +85,21 @@ function createTransport(password) {
 }
 
 /**
- * Helper method to send the email and check for errors.
+ * Helper method to send the email.
  * @param transport Transport object used to send emails.
  * @param subject The subject line of the email.
  * @param to Who the email is sent to.
  * @param attachments Email attachment files.
  * @param html Styled HTML file used as the email body.
+ * @return {Promise<object>} Resolves once the email is accepted.
  */
 function sendMail(transport, subject, to, attachments, html) {
-    transport.sendMail({
+    return transport.sendMail({
         from: 'Andrew Jarombek<andrew@jarombek.com>',
         to,
         subject,
         html,
         attachments
-    }, (err) => {
-        if (err) {
-            console.error(`Something went wrong sending mail: ${err}`);
-        }
     });
 }
 

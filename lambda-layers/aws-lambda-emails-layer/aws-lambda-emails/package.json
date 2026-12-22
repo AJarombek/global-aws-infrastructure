@@ -1,6 +1,6 @@
 {
   "name": "aws-lambda-emails",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Reusable module which facilitates sending emails with AWS Lambda",
   "main": "index.js",
   "repository": "https://github.com/AJarombek/global-aws-infrastructure/tree/main/lambda-layers/aws-lambda-emails-layer/aws-lambda-emails",
@@ -11,9 +11,12 @@
     "AWS Lambda"
   ],
   "dependencies": {
-    "aws-sdk": "^2.254.1",
-    "juice": "^4.3.1",
-    "nodemailer": "^4.6.5"
+    "@aws-sdk/client-secrets-manager": "^3.1195.0",
+    "@css-inline/css-inline-wasm": "^0.27.0",
+    "nodemailer": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "typings": "./index.d.ts"
 }
