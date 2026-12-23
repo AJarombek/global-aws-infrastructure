@@ -73,19 +73,34 @@ data "aws_iam_policy_document" "daily-cost-lambda-assume-role-policy" {
   }
 }
 
+# The topic the function emails yesterday's cost to, managed in sns/.
+data "aws_sns_topic" "alert-email" {
+  name = "alert-email-topic"
+}
+
 data "aws_iam_policy_document" "daily-cost-lambda-policy" {
   statement {
-    sid    = "AWSDailyCostLambda"
+    sid       = "ReadCosts"
+    effect    = "Allow"
+    actions   = ["ce:GetCostAndUsage"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "EmailCosts"
+    effect    = "Allow"
+    actions   = ["sns:Publish"]
+    resources = [data.aws_sns_topic.alert-email.arn]
+  }
+
+  statement {
+    sid    = "WriteLogs"
     effect = "Allow"
     actions = [
-      "logs:CreateLogGroup",
       "logs:CreateLogStream",
-      "logs:PutLogEvents",
-      "logs:DescribeLogStreams",
-      "ce:GetCostAndUsage",
-      "sns:Publish"
+      "logs:PutLogEvents"
     ]
-    resources = ["*"]
+    resources = ["${aws_cloudwatch_log_group.daily-cost-log-group.arn}:*"]
   }
 }
 
