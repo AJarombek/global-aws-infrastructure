@@ -60,7 +60,7 @@ data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-# Assumed by the AWS Tests and Kubernetes Tests workflows.  Only runs on the main branch can assume it.
+# Assumed by the AWS Tests workflow.  Only runs on the main branch can assume it.
 resource "aws_iam_role" "github_tests" {
   name = "global-aws-infrastructure-github-tests"
   tags = local.tags
@@ -182,13 +182,6 @@ resource "aws_iam_role_policy" "github_tests" {
         Effect   = "Allow"
         Action   = "budgets:ViewBudget"
         Resource = "arn:aws:budgets::${local.account_id}:budget/*"
-      },
-      # The Kubernetes Tests workflow creates its kubeconfig file with `aws eks update-kubeconfig`.
-      {
-        Sid      = "ReadEksCluster"
-        Effect   = "Allow"
-        Action   = "eks:DescribeCluster"
-        Resource = "arn:aws:eks:us-east-1:${local.account_id}:cluster/andrew-jarombek-eks-v2"
       }
     ]
   })

@@ -13,7 +13,6 @@ repository.
 | `testCloudTrail.py`     | Test suite for AWS CloudTrail configuration.             |
 | `testConfig.py`         | Test suite for AWS Config infrastructure.                |
 | `testECS.py`            | Test suite for the ECS cluster.                          |
-| `testEKS.py`            | Test suite for the EKS cluster.                          |
 | `testFileVault.py`      | Test suite for a file vault S3 bucket.                   |
 | `testJarombekComApp.py` | Test suite for the Amazon HTTPS certificates.            |
 | `testLambda.py`         | Test suite for AWS Lambda functions.                     |
