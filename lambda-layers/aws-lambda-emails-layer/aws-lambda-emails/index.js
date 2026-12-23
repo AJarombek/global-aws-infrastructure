@@ -11,9 +11,9 @@ const nodemailer = require('nodemailer');
 
 const secretsManager = new SecretsManagerClient({ region: 'us-east-1' });
 
-const cssInlineReady = cssInline.initWasm({
-    module_or_path: fs.readFileSync(require.resolve('@css-inline/css-inline-wasm/index_bg.wasm'))
-});
+const cssInlineReady = cssInline.initWasm(
+    fs.readFileSync(require.resolve('@css-inline/css-inline-wasm/index_bg.wasm'))
+);
 
 /**
  * Main function to configure and send an email.
