@@ -4,7 +4,6 @@
 *.tfplan
 *.pem
 **/__pycache__
-eks/kubeconfig_andrew-jarombek-eks-cluster
 lambda-layers/*.zip
 lambda/*.zip
 .DS_Store
