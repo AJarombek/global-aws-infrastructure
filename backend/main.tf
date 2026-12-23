@@ -3,7 +3,7 @@
 # Date: 11/3/2018
 
 terraform {
-  required_version = "~> 1.14.5"
+  required_version = "~> 1.17.3"
 
   required_providers {
     aws = {
