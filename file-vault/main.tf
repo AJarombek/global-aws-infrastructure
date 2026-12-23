@@ -86,14 +86,6 @@ resource "aws_s3_object" "github-recovery-codes-txt" {
   content_type = "text/plain"
 }
 
-resource "aws_s3_object" "kubeconfig_andrew-jarombek-eks-cluster" {
-  bucket       = aws_s3_bucket.andrew-jarombek-file-vault.id
-  key          = "kubeconfig_andrew-jarombek-eks-cluster"
-  source       = "objects/kubeconfig_andrew-jarombek-eks-cluster"
-  etag         = filemd5("objects/kubeconfig_andrew-jarombek-eks-cluster")
-  content_type = "text/plain"
-}
-
 resource "aws_s3_object" "jetbrains-account-recovery-codes-txt" {
   bucket       = aws_s3_bucket.andrew-jarombek-file-vault.id
   key          = "jetbrains-account-recovery-codes.txt"
