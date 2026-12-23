@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "c4a07a0ae1f1731eec9f1755fa643bbc08afa75222df70b32c777f7d6e0af46c"
+            "sha256": "2fd69ec8829672204df63049ae3c48bff070883441ed6a28e7ab5de79f77b533"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -111,7 +111,6 @@
         },
         "boto3-stubs": {
             "extras": [
-                "apigateway",
                 "budgets",
                 "cloudfront",
                 "cloudtrail",
@@ -153,14 +152,6 @@
             ],
             "markers": "python_version >= '3.10'",
             "version": "==8.5.1"
-        },
-        "mypy-boto3-apigateway": {
-            "hashes": [
-                "sha256:2b4afbd907a3eab9180d35631319ff53d5e3aa4b7e43a11c2d971433e789c260",
-                "sha256:450e7c2787d49884e0cedebefb3a9b73e3b8405870a8043e75c7ee0cf0b57b32"
-            ],
-            "markers": "python_version >= '3.9'",
-            "version": "==1.45.0"
         },
         "mypy-boto3-budgets": {
             "hashes": [

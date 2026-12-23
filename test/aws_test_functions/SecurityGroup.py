@@ -23,23 +23,6 @@ class SecurityGroup:
         return security_groups.get("SecurityGroups")
 
     @staticmethod
-    def get_security_group(name: str) -> dict:
-        """
-        Get a single Security Group that matches a given name.
-        :param name: Name of the Security Group in AWS.
-        :return: A dictionary containing data about a Security Group.
-        """
-        security_groups_response = ec2.describe_security_groups(
-            Filters=[{"Name": "tag:Name", "Values": [name]}]
-        )
-        security_groups = security_groups_response.get("SecurityGroups")
-
-        if security_groups is None:
-            return {}
-        else:
-            return security_groups[0]
-
-    @staticmethod
     def validate_sg_rule_cidr(
         rule: dict, protocol: str, from_port: int, to_port: int, cidr: str
     ) -> bool:
@@ -69,28 +52,5 @@ class SecurityGroup:
                 from_port_valid,
                 to_port_valid,
                 rule.get("IpRanges")[0].get("CidrIp") == cidr,
-            ]
-        )
-
-    @staticmethod
-    def validate_sg_rule_source(
-        rule: dict, protocol: str, from_port: int, to_port: int, source_sg: str
-    ) -> bool:
-        """
-        Determine if a security group rule which opens connections
-        from a different source security group exists as expected.
-        :param rule: A dictionary containing security group rule information
-        :param protocol: Which protocol the rule enables connections for
-        :param from_port: Which source port the rule enables connections for
-        :param to_port: Which destination port the rule enables connections for
-        :param source_sg: The destination security group identifier
-        :return: True if the security group rule exists as expected, False otherwise
-        """
-        return all(
-            [
-                rule.get("IpProtocol") == protocol,
-                rule.get("FromPort") == from_port,
-                rule.get("ToPort") == to_port,
-                rule.get("UserIdGroupPairs")[0].get("GroupId") == source_sg,
             ]
         )
