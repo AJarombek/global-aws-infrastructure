@@ -16,8 +16,8 @@ repositories are referenced in separate directories and README.md files.
 act -W '.github/workflows/terraform.yml' --detect-event
 ```
 
-The `AWS Tests` and `Kubernetes Tests` workflows get their AWS credentials from GitHub's OIDC provider, so they only run
-on GitHub.  To run those tests locally, see the README files in `test` and `test-k8s`.
+The `AWS Tests` workflow gets its AWS credentials from GitHub's OIDC provider, so it only runs on GitHub.  To run the
+tests locally, see the README file in `test`.
 
 **Deploying Infrastructure**
 
@@ -44,7 +44,6 @@ table, secret, key, user pool, image repository, DNS zone or volume).  Other dir
 | `cloud-trail`     | Terraform scripts for AWS account auditing with CloudTrail.                 |
 | `config`          | Terraform scripts for AWS Config.                                           |
 | `dockerfiles`     | Reusable dockerfiles used throughout my infrastructure.                     |
-| `eks-v2`          | Terraform and Kubernetes configuration for an EKS v2 cluster.               |
 | `file-vault`      | Terraform scripts for an S3 bucket that serves as a vault for secure files. |
 | `iam-github`      | IAM roles used by GitHub Actions to test and deploy the infrastructure.     |
 | `lambda`          | Terraform scripts for AWS Lambda functions.                                 |
@@ -56,7 +55,6 @@ table, secret, key, user pool, image repository, DNS zone or volume).  Other dir
 | `secrets-manager` | Terraform scripts for global secrets stored in Secrets Manager.             |
 | `sns`             | Terraform scripts for AWS SNS notifications.                                |
 | `test`            | Python AWS infrastructure test suite.                                       |
-| `test-k8s`        | Go Kubernetes infrastructure test suite.                                    |
 
 ### Versions
 

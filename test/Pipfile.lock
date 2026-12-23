@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "a3ad8acf6d7ac1ef10a438018d44c384279ecd627b974056549f90b7fc115f28"
+            "sha256": "c4a07a0ae1f1731eec9f1755fa643bbc08afa75222df70b32c777f7d6e0af46c"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -118,7 +118,6 @@
                 "cloudwatch",
                 "config",
                 "ec2",
-                "eks",
                 "events",
                 "iam",
                 "kms",
@@ -210,14 +209,6 @@
             ],
             "markers": "python_version >= '3.9'",
             "version": "==1.45.7"
-        },
-        "mypy-boto3-eks": {
-            "hashes": [
-                "sha256:e8a8ddd243a1ddd73e9788822148f172dca6764c8ba05b7eb99bd78e32ff0093",
-                "sha256:f6cd4dcde3164efa81f0ec618fd524245bfc175e12b2f510422cdf2eee851135"
-            ],
-            "markers": "python_version >= '3.9'",
-            "version": "==1.45.0"
         },
         "mypy-boto3-events": {
             "hashes": [
