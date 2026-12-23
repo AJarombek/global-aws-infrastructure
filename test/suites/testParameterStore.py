@@ -7,14 +7,12 @@ Date: 12/31/2021
 from __future__ import annotations
 
 import unittest
-from typing import TYPE_CHECKING, Dict, List, Any
+from typing import TYPE_CHECKING, Dict, Any
 
 import boto3
 
 if TYPE_CHECKING:
-    from mypy_boto3_sts import STSClient
     from mypy_boto3_ssm import SSMClient
-    from mypy_boto3_kms import KMSClient
 
 
 class TestLambda(unittest.TestCase):
@@ -22,32 +20,7 @@ class TestLambda(unittest.TestCase):
         """
         Perform set-up logic before executing any unit tests
         """
-        self.sts: STSClient = boto3.client("sts")
         self.ssm: SSMClient = boto3.client("ssm")
-        self.kms: KMSClient = boto3.client("kms")
-
-    def test_parameter_store_kms_key_exists(self) -> None:
-        """
-        Test that a KMS key and its corresponding alias that is used in AWS Systems Manager Parameter Store exists.
-        """
-        account_id = self.sts.get_caller_identity().get("Account")
-
-        aliases: List[Dict[str, Any]] = self.kms.list_aliases().get("Aliases")
-        filtered_aliases = list(
-            filter(
-                lambda alias: alias.get("AliasName") == "alias/parameter-store-kms-key",
-                aliases,
-            )
-        )
-        self.assertEqual(1, len(filtered_aliases))
-
-        alias = filtered_aliases[0]
-        key_id = alias.get("TargetKeyId")
-
-        response = self.kms.describe_key(KeyId=key_id)
-        key: Dict[str, Any] = response.get("KeyMetadata")
-        self.assertEqual(account_id, key.get("AWSAccountId"))
-        self.assertEqual("KMS Key for Parameter Store", key.get("Description"))
 
     def test_aapl_parameter_exists(self) -> None:
         """

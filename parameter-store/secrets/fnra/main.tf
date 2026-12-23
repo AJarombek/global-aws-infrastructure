@@ -30,10 +30,6 @@ locals {
   terraform_tag = "global-aws-infrastructure/parameter-store/secrets/fnra"
 }
 
-data "aws_kms_alias" "parameter-store" {
-  name = "alias/parameter-store-kms-key"
-}
-
 resource "aws_ssm_parameter" "fnra" {
   name  = "/external/FNRA"
   type  = "SecureString"
@@ -41,7 +37,7 @@ resource "aws_ssm_parameter" "fnra" {
 
   description = "FNRA secret"
   tier        = "Standard"
-  key_id      = data.aws_kms_alias.parameter-store.target_key_id
+  key_id      = "alias/aws/ssm"
   overwrite   = false
   data_type   = "text"
 
