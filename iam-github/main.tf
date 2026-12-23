@@ -46,12 +46,7 @@ locals {
 
   # Secrets whose names and descriptions are tested.
   secrets = [
-    "aws-access-secrets",
-    "dockerhub-secret",
-    "github-access-token",
-    "github-secret",
-    "google-account-secret",
-    "saints-xctf-andy-password"
+    "google-account-secret"
   ]
 }
 
@@ -107,7 +102,6 @@ resource "aws_iam_role_policy" "github_tests" {
           "ec2:DescribeSecurityGroups",
           "ec2:DescribeSubnets",
           "ec2:DescribeVpcs",
-          "kms:ListAliases",
           "lambda:ListLayers",
           "logs:DescribeLogGroups",
           "route53:ListHealthChecks",
@@ -143,12 +137,6 @@ resource "aws_iam_role_policy" "github_tests" {
         Effect   = "Allow"
         Action   = "ssm:GetParameter"
         Resource = "arn:aws:ssm:us-east-1:${local.account_id}:parameter/external/*"
-      },
-      {
-        Sid      = "ReadKeyMetadata"
-        Effect   = "Allow"
-        Action   = "kms:DescribeKey"
-        Resource = "arn:aws:kms:us-east-1:${local.account_id}:key/*"
       },
       {
         Sid    = "ReadTopics"
