@@ -11,6 +11,16 @@ import boto3
 from aws_test_functions.VPC import VPC
 from aws_test_functions.SecurityGroup import SecurityGroup
 
+SUBNETS = [
+    # name, availability zone, CIDR block, public
+    ("saints-xctf-com-lisag-public-subnet", "us-east-1b", "10.0.1.0/24", True),
+    ("saints-xctf-com-megank-public-subnet", "us-east-1d", "10.0.2.0/24", True),
+    ("saints-xctf-com-cassiah-private-subnet", "us-east-1e", "10.0.3.0/24", False),
+    ("saints-xctf-com-carolined-private-subnet", "us-east-1c", "10.0.4.0/24", False),
+    ("kubernetes-dotty-public-subnet", "us-east-1b", "10.0.6.0/24", True),
+    ("kubernetes-grandmas-blanket-public-subnet", "us-east-1a", "10.0.5.0/24", True),
+]
+
 
 class TestSaintsxctfComApp(unittest.TestCase):
     def setUp(self) -> None:
@@ -62,187 +72,50 @@ class TestSaintsxctfComApp(unittest.TestCase):
             sg.get("IpPermissions"), sg.get("IpPermissionsEgress")
         )
 
-    def test_application_lisag_public_subnet_exists(self) -> None:
+    def test_subnets_exist(self) -> None:
         """
-        Determine if the saints-xctf-com-lisag-public-subnet exists
+        Determine if each subnet in the application-vpc exists
         """
-        self.assertTrue(
-            len(VPC.get_subnets("saints-xctf-com-lisag-public-subnet")) == 1
-        )
+        for name, _, _, _ in SUBNETS:
+            with self.subTest(name):
+                self.assertEqual(len(VPC.get_subnets(name)), 1)
 
-    def test_application_lisag_public_subnet_configured(self) -> None:
+    def test_subnets_configured(self) -> None:
         """
-        Determine if the saints-xctf-com-lisag-public-subnet is configured and available as expected.
+        Determine if each subnet in the application-vpc is configured and available as expected.
         """
         vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("saints-xctf-com-lisag-public-subnet")[0]
 
-        self.assertTrue(VPC.subnet_configured(vpc, subnet, "us-east-1b", "10.0.1.0/24"))
+        for name, zone, cidr, _ in SUBNETS:
+            with self.subTest(name):
+                subnet = VPC.get_subnets(name)[0]
+                self.assertTrue(VPC.subnet_configured(vpc, subnet, zone, cidr))
 
-    def test_application_lisag_public_subnet_rt_configured(self) -> None:
+    def test_public_subnets_rt_configured(self) -> None:
         """
-        Determine if the saints-xctf-com-lisag-public-subnet routing table is configured and available as expected.
+        Determine if each public subnet uses the public subnet routing table, which is configured and available as
+        expected.
         """
         vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("saints-xctf-com-lisag-public-subnet")[0]
         route_table = VPC.get_route_table("application-vpc-public-subnet-rt")[0]
         internet_gateway = VPC.get_internet_gateways(
             "application-vpc-internet-gateway"
         )[0]
 
-        self.assertTrue(
-            VPC.route_table_configured(
-                route_table,
-                vpc.get("VpcId"),
-                subnet.get("SubnetId"),
-                internet_gateway.get("InternetGatewayId"),
-            )
-        )
-
-    def test_application_megank_public_subnet_exists(self) -> None:
-        """
-        Determine if the saints-xctf-com-megank-public-subnet exists
-        """
-        self.assertTrue(
-            len(VPC.get_subnets("saints-xctf-com-megank-public-subnet")) == 1
-        )
-
-    def test_application_megank_public_subnet_configured(self) -> None:
-        """
-        Determine if the saints-xctf-com-megank-public-subnet is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("saints-xctf-com-megank-public-subnet")[0]
-
-        self.assertTrue(VPC.subnet_configured(vpc, subnet, "us-east-1d", "10.0.2.0/24"))
-
-    def test_application_megank_public_subnet_rt_configured(self) -> None:
-        """
-        Determine if the saints-xctf-com-megank-public-subnet routing table is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("saints-xctf-com-megank-public-subnet")[0]
-        route_table = VPC.get_route_table("application-vpc-public-subnet-rt")[0]
-        internet_gateway = VPC.get_internet_gateways(
-            "application-vpc-internet-gateway"
-        )[0]
-
-        self.assertTrue(
-            VPC.route_table_configured(
-                route_table,
-                vpc.get("VpcId"),
-                subnet.get("SubnetId"),
-                internet_gateway.get("InternetGatewayId"),
-            )
-        )
-
-    def test_application_cassiah_private_subnet_exists(self) -> None:
-        """
-        Determine if the saints-xctf-com-cassiah-private-subnet exists
-        """
-        self.assertTrue(
-            len(VPC.get_subnets("saints-xctf-com-cassiah-private-subnet")) == 1
-        )
-
-    def test_application_cassiah_private_subnet_configured(self) -> None:
-        """
-        Determine if the saint-sxctf-com-cassiah-private-subnet is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("saints-xctf-com-cassiah-private-subnet")[0]
-
-        self.assertTrue(VPC.subnet_configured(vpc, subnet, "us-east-1e", "10.0.3.0/24"))
-
-    def test_application_carolined_private_subnet_exists(self) -> None:
-        """
-        Determine if the saints-xctf-com-carolined-private-subnet exists
-        """
-        self.assertTrue(
-            len(VPC.get_subnets("saints-xctf-com-carolined-private-subnet")) == 1
-        )
-
-    def test_application_carolined_private_subnet_configured(self) -> None:
-        """
-        Determine if the saint-sxctf-com-carolined-private-subnet is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("saints-xctf-com-carolined-private-subnet")[0]
-
-        self.assertTrue(VPC.subnet_configured(vpc, subnet, "us-east-1c", "10.0.4.0/24"))
-
-    def test_kubernetes_dotty_public_subnet_exists(self) -> None:
-        """
-        Determine if the kubernetes-dotty-public-subnet exists
-        """
-        self.assertTrue(len(VPC.get_subnets("kubernetes-dotty-public-subnet")) == 1)
-
-    def test_kubernetes_grandmas_blanket_public_subnet_exists(self) -> None:
-        """
-        Determine if the kubernetes-grandmas-blanket-public-subnet exists
-        """
-        self.assertTrue(
-            len(VPC.get_subnets("kubernetes-grandmas-blanket-public-subnet")) == 1
-        )
-
-    def test_kubernetes_dotty_public_subnet_configured(self) -> None:
-        """
-        Determine if the kubernetes dotty public Subnet is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("kubernetes-dotty-public-subnet")[0]
-
-        self.assertTrue(VPC.subnet_configured(vpc, subnet, "us-east-1b", "10.0.6.0/24"))
-
-    def test_kubernetes_grandmas_blanket_public_subnet_configured(self) -> None:
-        """
-        Determine if the kubernetes grandmas blanket public Subnet is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("kubernetes-grandmas-blanket-public-subnet")[0]
-
-        self.assertTrue(VPC.subnet_configured(vpc, subnet, "us-east-1a", "10.0.5.0/24"))
-
-    def test_kubernetes_dotty_public_subnet_rt_configured(self) -> None:
-        """
-        Determine if the kubernetes dotty public subnet routing table is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("kubernetes-dotty-public-subnet")[0]
-        route_table = VPC.get_route_table("application-vpc-public-subnet-rt")[0]
-        internet_gateway = VPC.get_internet_gateways(
-            "application-vpc-internet-gateway"
-        )[0]
-
-        self.assertTrue(
-            VPC.route_table_configured(
-                route_table=route_table,
-                vpc_id=vpc.get("VpcId"),
-                subnet_id=subnet.get("SubnetId"),
-                igw_id=internet_gateway.get("InternetGatewayId"),
-                cidr="10.0.0.0/16",
-            )
-        )
-
-    def test_kubernetes_grandmas_blanket_public_subnet_rt_configured(self) -> None:
-        """
-        Determine if the kubernetes grandmas blanket public subnet routing table is configured and available as expected.
-        """
-        vpc = VPC.get_vpcs("application-vpc")[0]
-        subnet = VPC.get_subnets("kubernetes-grandmas-blanket-public-subnet")[0]
-        route_table = VPC.get_route_table("application-vpc-public-subnet-rt")[0]
-        internet_gateway = VPC.get_internet_gateways(
-            "application-vpc-internet-gateway"
-        )[0]
-
-        self.assertTrue(
-            VPC.route_table_configured(
-                route_table=route_table,
-                vpc_id=vpc.get("VpcId"),
-                subnet_id=subnet.get("SubnetId"),
-                igw_id=internet_gateway.get("InternetGatewayId"),
-                cidr="10.0.0.0/16",
-            )
-        )
+        for name, _, _, public in SUBNETS:
+            if not public:
+                continue
+            with self.subTest(name):
+                subnet = VPC.get_subnets(name)[0]
+                self.assertTrue(
+                    VPC.route_table_configured(
+                        route_table=route_table,
+                        vpc_id=vpc.get("VpcId"),
+                        subnet_id=subnet.get("SubnetId"),
+                        igw_id=internet_gateway.get("InternetGatewayId"),
+                        cidr="10.0.0.0/16",
+                    )
+                )
 
     """
     Helper methods for the application VPC
