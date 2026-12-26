@@ -1,4 +1,4 @@
-# Dependabot version updates for the Terraform stacks, Python tests and scripts, Lambda layers and workflows.
+# Dependabot version updates for the Terraform stacks, Python tests, Lambda layers and workflows.
 # Author: Andrew Jarombek
 # Date: 12/22/2026
 
@@ -16,7 +16,6 @@ updates:
   - package-ecosystem: pip
     directories:
       - "/test"
-      - "/scripts"
     schedule:
       interval: monthly
     groups:
