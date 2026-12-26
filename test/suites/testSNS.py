@@ -16,6 +16,12 @@ if TYPE_CHECKING:
     from mypy_boto3_sns import SNSClient
     from mypy_boto3_sts import STSClient
 
+TOPICS = [
+    # name, policy statement ID
+    ("alert-email-topic", "PublishEventsToEmailTopic"),
+    ("alert-sms-topic", "PublishEventsToSMSTopic"),
+]
+
 
 class TestSNS(unittest.TestCase):
     def setUp(self) -> None:
@@ -53,12 +59,13 @@ class TestSNS(unittest.TestCase):
         self.assertEqual("JarombekAWS", sms_attributes.get("DefaultSenderID"))
         self.assertEqual("1", sms_attributes.get("MonthlySpendLimit"))
 
-    def test_sns_email_topic_exists(self) -> None:
+    def test_sns_topics_exist(self) -> None:
         """
-        Determine if an SNS topic exists which sends emails.
+        Determine if each SNS topic exists.
         """
-        matching_topics = self.get_sns_topics("alert-email-topic")
-        self.assertEqual(1, len(matching_topics))
+        for name, _ in TOPICS:
+            with self.subTest(name):
+                self.assertEqual(1, len(self.get_sns_topics(name)))
 
     def test_sns_email_subscription_exists(self) -> None:
         """
@@ -77,42 +84,34 @@ class TestSNS(unittest.TestCase):
 
         self.assertEqual(1, len(matching_subscriptions))
 
-    def test_sns_email_policy_exists(self) -> None:
+    def test_sns_policies_exist(self) -> None:
         """
-        Determine if an SNS topic for sending emails exists with a proper policy attached.
+        Determine if each SNS topic exists with a proper policy attached.
         """
-        matching_topics = self.get_sns_topics("alert-email-topic")
-        self.assertEqual(1, len(matching_topics))
-        topic = matching_topics[0]
-        topic_arn = topic.get("TopicArn")
+        for name, sid in TOPICS:
+            with self.subTest(name):
+                matching_topics = self.get_sns_topics(name)
+                self.assertEqual(1, len(matching_topics))
+                topic = matching_topics[0]
+                topic_arn = topic.get("TopicArn")
 
-        topic_attributes = self.sns.get_topic_attributes(TopicArn=topic_arn)
-        topic_policy_str = topic_attributes.get("Attributes").get("Policy")
-        topic_policy: Dict[str, Any] = json.loads(topic_policy_str)
+                topic_attributes = self.sns.get_topic_attributes(TopicArn=topic_arn)
+                topic_policy_str = topic_attributes.get("Attributes").get("Policy")
+                topic_policy: Dict[str, Any] = json.loads(topic_policy_str)
 
-        # 4 Mile Race in Central Park Sat AM, then up to NH to visit Joe.
-        # You are in my thoughts.
+                # 4 Mile Race in Central Park Sat AM, then up to NH to visit Joe.
+                # You are in my thoughts.
 
-        self.assertEqual(topic_policy.get("Version"), "2012-10-17")
+                self.assertEqual(topic_policy.get("Version"), "2012-10-17")
 
-        statement: Dict[str, Any] = topic_policy.get("Statement")[0]
-        self.assertEqual(statement.get("Sid"), "PublishEventsToEmailTopic")
-        self.assertEqual(statement.get("Effect"), "Allow")
-        self.assertEqual(
-            statement.get("Principal").get("Service"), "events.amazonaws.com"
-        )
-        self.assertEqual(statement.get("Action"), "sns:Publish")
-        self.assertEqual(
-            statement.get("Resource"),
-            f"arn:aws:sns:us-east-1:{self.sts.get_caller_identity().get('Account')}:alert-email-topic",
-        )
-
-    def test_sns_sms_topic_exists(self) -> None:
-        """
-        Determine if an SNS topic exists which sends text messages.
-        """
-        matching_topics = self.get_sns_topics("alert-sms-topic")
-        self.assertEqual(1, len(matching_topics))
+                statement: Dict[str, Any] = topic_policy.get("Statement")[0]
+                self.assertEqual(statement.get("Sid"), sid)
+                self.assertEqual(statement.get("Effect"), "Allow")
+                self.assertEqual(
+                    statement.get("Principal").get("Service"), "events.amazonaws.com"
+                )
+                self.assertEqual(statement.get("Action"), "sns:Publish")
+                self.assertEqual(statement.get("Resource"), topic_arn)
 
     def test_sns_sms_subscription_exists(self) -> None:
         """
@@ -134,30 +133,3 @@ class TestSNS(unittest.TestCase):
         ]
 
         self.assertEqual(1, len(matching_subscriptions))
-
-    def test_sns_sms_policy_exists(self) -> None:
-        """
-        Determine if an SNS topic for sending text messages exists with a proper policy attached.
-        """
-        matching_topics = self.get_sns_topics("alert-sms-topic")
-        self.assertEqual(1, len(matching_topics))
-        topic = matching_topics[0]
-        topic_arn = topic.get("TopicArn")
-
-        topic_attributes = self.sns.get_topic_attributes(TopicArn=topic_arn)
-        topic_policy_str = topic_attributes.get("Attributes").get("Policy")
-        topic_policy: Dict[str, Any] = json.loads(topic_policy_str)
-
-        self.assertEqual(topic_policy.get("Version"), "2012-10-17")
-
-        statement: Dict[str, Any] = topic_policy.get("Statement")[0]
-        self.assertEqual(statement.get("Sid"), "PublishEventsToSMSTopic")
-        self.assertEqual(statement.get("Effect"), "Allow")
-        self.assertEqual(
-            statement.get("Principal").get("Service"), "events.amazonaws.com"
-        )
-        self.assertEqual(statement.get("Action"), "sns:Publish")
-        self.assertEqual(
-            statement.get("Resource"),
-            f"arn:aws:sns:us-east-1:{self.sts.get_caller_identity().get('Account')}:alert-sms-topic",
-        )
