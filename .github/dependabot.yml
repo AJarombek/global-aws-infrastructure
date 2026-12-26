@@ -27,6 +27,7 @@ updates:
       - "/lambda-layers/aws-lambda-emails-layer/aws-lambda-emails"
       - "/lambda-layers/aws-lambda-emails-layer/nodejs"
       - "/lambda-layers/upload-picture-layer/nodejs"
+      - "/lambda-layers/test"
     schedule:
       interval: monthly
     groups:

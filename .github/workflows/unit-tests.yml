@@ -1,0 +1,60 @@
+# GitHub Action for the unit tests of the Lambda layers and the daily cost function.  They use fake AWS clients.
+# Author: Andrew Jarombek
+# Date: 12/26/2026
+
+name: Unit Tests
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "lambda/**"
+      - "lambda-layers/**"
+      - ".github/workflows/unit-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lambda_layers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Test the emails layer
+        working-directory: lambda-layers/aws-lambda-emails-layer/nodejs
+        run: |
+          npm ci --install-links --ignore-scripts
+          npm test
+
+      - name: Test the upload-picture layer
+        working-directory: lambda-layers/test
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
+  daily_cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Test the daily cost function
+        working-directory: lambda
+        run: uv run --no-project --python 3.14 --with boto3 python -m unittest -v test_daily_cost
