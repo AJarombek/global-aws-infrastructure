@@ -1,0 +1,16 @@
+{
+  "name": "lambda-layers-tests",
+  "private": true,
+  "description": "Unit tests for the upload-picture layer, which the AWS Lambda runtime gives the AWS SDK.",
+  "author": "Andrew Jarombek <andrew@jarombek.com>",
+  "license": "MIT",
+  "scripts": {
+    "test": "NODE_PATH=./node_modules node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0"
+  }
+}
