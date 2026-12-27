@@ -122,35 +122,3 @@ resource "aws_cloudwatch_metric_alarm" "health-check-alarm" {
     Terraform   = local.terraform_tag
   }
 }
-
-# The health checks and alarms had a resource each.  Delete these blocks once main has been applied.
-
-moved {
-  from = aws_route53_health_check.jarombek-com-health-check
-  to   = aws_route53_health_check.health-check["jarombek-com"]
-}
-
-moved {
-  from = aws_cloudwatch_metric_alarm.jarombek-com-health-check-alarm
-  to   = aws_cloudwatch_metric_alarm.health-check-alarm["jarombek-com"]
-}
-
-moved {
-  from = aws_route53_health_check.saints-xctf-com-health-check
-  to   = aws_route53_health_check.health-check["saints-xctf-com"]
-}
-
-moved {
-  from = aws_cloudwatch_metric_alarm.saints-xctf-com-health-check-alarm
-  to   = aws_cloudwatch_metric_alarm.health-check-alarm["saints-xctf-com"]
-}
-
-moved {
-  from = aws_route53_health_check.saints-xctf-com-api-health-check
-  to   = aws_route53_health_check.health-check["saints-xctf-com-api"]
-}
-
-moved {
-  from = aws_cloudwatch_metric_alarm.saints-xctf-com-api-health-check-alarm
-  to   = aws_cloudwatch_metric_alarm.health-check-alarm["saints-xctf-com-api"]
-}
