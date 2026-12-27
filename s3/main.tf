@@ -36,6 +36,18 @@ locals {
     Terraform   = local.terraform_tag
   }
 
+  # Content types by file extension.
+  content_types = {
+    css   = "text/css"
+    eot   = "font/otf"
+    json  = "application/json"
+    otf   = "font/otf"
+    sh    = "application/octet-stream"
+    ttf   = "font/ttf"
+    woff  = "font/woff"
+    woff2 = "font/woff2"
+  }
+
   # A unique identifier for the S3 origin.  This is needed for CloudFront.
   s3_origin_id = "globalJarombekIO"
 }
@@ -226,223 +238,146 @@ resource "aws_route53_record" "global-jarombek-io-a" {
 # S3 Bucket Contents
 #-------------------
 
-resource "aws_s3_object" "index-json" {
+# Every file in global/ except its README, at its path under global/.
+resource "aws_s3_object" "global" {
+  for_each = setsubtract(fileset("global", "**"), ["README.md"])
+
   bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "index.json"
-  source       = "global/index.json"
-  etag         = filemd5("global/index.json")
-  content_type = "application/json"
-  tags         = local.s3_object_tags
+  key          = each.value
+  source       = "global/${each.value}"
+  etag         = filemd5("global/${each.value}")
+  content_type = local.content_types[regex("[^.]+$", each.value)]
+
+  # The Sylexiad fonts have never had tags.
+  tags = startswith(each.value, "fonts/Sylexiad") ? null : local.s3_object_tags
 }
 
-resource "aws_s3_object" "aws-key-gen" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "aws-key-gen.sh"
-  source       = "global/aws-key-gen.sh"
-  etag         = filemd5("global/aws-key-gen.sh")
-  content_type = "application/octet-stream"
-  tags         = local.s3_object_tags
+#------------------------------------------------------------------------------------------
+# Objects moved from a resource each to aws_s3_object.global, so that they aren't deleted
+# and uploaded again.  Delete these blocks once main has been applied.
+#------------------------------------------------------------------------------------------
+
+moved {
+  from = aws_s3_object.index-json
+  to   = aws_s3_object.global["index.json"]
 }
 
-resource "aws_s3_object" "fonts-css" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts.css"
-  source       = "global/fonts.css"
-  etag         = filemd5("global/fonts.css")
-  content_type = "text/css"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.aws-key-gen
+  to   = aws_s3_object.global["aws-key-gen.sh"]
 }
 
-resource "aws_s3_object" "allura-regular-otf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/Allura-Regular.otf"
-  source       = "global/fonts/Allura-Regular.otf"
-  etag         = filemd5("global/fonts/Allura-Regular.otf")
-  content_type = "font/otf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.fonts-css
+  to   = aws_s3_object.global["fonts.css"]
 }
 
-resource "aws_s3_object" "dyslexie-bold-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/dyslexie-bold.ttf"
-  source       = "global/fonts/dyslexie-bold.ttf"
-  etag         = filemd5("global/fonts/dyslexie-bold.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.allura-regular-otf
+  to   = aws_s3_object.global["fonts/Allura-Regular.otf"]
 }
 
-resource "aws_s3_object" "elegant-icons-eot" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/ElegantIcons.eot"
-  source       = "global/fonts/ElegantIcons.eot"
-  etag         = filemd5("global/fonts/ElegantIcons.eot")
-  content_type = "font/otf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.dyslexie-bold-ttf
+  to   = aws_s3_object.global["fonts/dyslexie-bold.ttf"]
 }
 
-resource "aws_s3_object" "elegant-icons-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/ElegantIcons.ttf"
-  source       = "global/fonts/ElegantIcons.ttf"
-  etag         = filemd5("global/fonts/ElegantIcons.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.elegant-icons-eot
+  to   = aws_s3_object.global["fonts/ElegantIcons.eot"]
 }
 
-resource "aws_s3_object" "elegant-icons-woff" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/ElegantIcons.woff"
-  source       = "global/fonts/ElegantIcons.woff"
-  etag         = filemd5("global/fonts/ElegantIcons.woff")
-  content_type = "font/woff"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.elegant-icons-ttf
+  to   = aws_s3_object.global["fonts/ElegantIcons.ttf"]
 }
 
-resource "aws_s3_object" "fantasque-sans-mono-bold-eot" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/FantasqueSansMono-Bold.eot"
-  source       = "global/fonts/FantasqueSansMono-Bold.eot"
-  etag         = filemd5("global/fonts/FantasqueSansMono-Bold.eot")
-  content_type = "font/otf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.elegant-icons-woff
+  to   = aws_s3_object.global["fonts/ElegantIcons.woff"]
 }
 
-resource "aws_s3_object" "fantasque-sans-mono-bold-otf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/FantasqueSansMono-Bold.otf"
-  source       = "global/fonts/FantasqueSansMono-Bold.otf"
-  etag         = filemd5("global/fonts/FantasqueSansMono-Bold.otf")
-  content_type = "font/otf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.fantasque-sans-mono-bold-eot
+  to   = aws_s3_object.global["fonts/FantasqueSansMono-Bold.eot"]
 }
 
-resource "aws_s3_object" "fantasque-sans-mono-bold-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/FantasqueSansMono-Bold.ttf"
-  source       = "global/fonts/FantasqueSansMono-Bold.ttf"
-  etag         = filemd5("global/fonts/FantasqueSansMono-Bold.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.fantasque-sans-mono-bold-otf
+  to   = aws_s3_object.global["fonts/FantasqueSansMono-Bold.otf"]
 }
 
-resource "aws_s3_object" "fantasque-sans-mono-bold-woff" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/FantasqueSansMono-Bold.woff"
-  source       = "global/fonts/FantasqueSansMono-Bold.woff"
-  etag         = filemd5("global/fonts/FantasqueSansMono-Bold.woff")
-  content_type = "font/woff"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.fantasque-sans-mono-bold-ttf
+  to   = aws_s3_object.global["fonts/FantasqueSansMono-Bold.ttf"]
 }
 
-resource "aws_s3_object" "fantasque-sans-mono-bold-woff2" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/FantasqueSansMono-Bold.woff2"
-  source       = "global/fonts/FantasqueSansMono-Bold.woff2"
-  etag         = filemd5("global/fonts/FantasqueSansMono-Bold.woff2")
-  content_type = "font/woff2"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.fantasque-sans-mono-bold-woff
+  to   = aws_s3_object.global["fonts/FantasqueSansMono-Bold.woff"]
 }
 
-resource "aws_s3_object" "longway-regular-otf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/Longway-Regular.otf"
-  source       = "global/fonts/Longway-Regular.otf"
-  etag         = filemd5("global/fonts/Longway-Regular.otf")
-  content_type = "font/otf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.fantasque-sans-mono-bold-woff2
+  to   = aws_s3_object.global["fonts/FantasqueSansMono-Bold.woff2"]
 }
 
-resource "aws_s3_object" "roboto-bold-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/Roboto-Bold.ttf"
-  source       = "global/fonts/Roboto-Bold.ttf"
-  etag         = filemd5("global/fonts/Roboto-Bold.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.longway-regular-otf
+  to   = aws_s3_object.global["fonts/Longway-Regular.otf"]
 }
 
-resource "aws_s3_object" "roboto-regular-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/Roboto-Regular.ttf"
-  source       = "global/fonts/Roboto-Regular.ttf"
-  etag         = filemd5("global/fonts/Roboto-Regular.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.roboto-bold-ttf
+  to   = aws_s3_object.global["fonts/Roboto-Bold.ttf"]
 }
 
-resource "aws_s3_object" "roboto-thin-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/Roboto-Thin.ttf"
-  source       = "global/fonts/Roboto-Thin.ttf"
-  etag         = filemd5("global/fonts/Roboto-Thin.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.roboto-regular-ttf
+  to   = aws_s3_object.global["fonts/Roboto-Regular.ttf"]
 }
 
-resource "aws_s3_object" "robotoslab-bold-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/RobotoSlab-Bold.ttf"
-  source       = "global/fonts/RobotoSlab-Bold.ttf"
-  etag         = filemd5("global/fonts/RobotoSlab-Bold.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.roboto-thin-ttf
+  to   = aws_s3_object.global["fonts/Roboto-Thin.ttf"]
 }
 
-resource "aws_s3_object" "robotoslab-light-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/RobotoSlab-Light.ttf"
-  source       = "global/fonts/RobotoSlab-Light.ttf"
-  etag         = filemd5("global/fonts/RobotoSlab-Light.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.robotoslab-bold-ttf
+  to   = aws_s3_object.global["fonts/RobotoSlab-Bold.ttf"]
 }
 
-resource "aws_s3_object" "robotoslab-regular-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/RobotoSlab-Regular.ttf"
-  source       = "global/fonts/RobotoSlab-Regular.ttf"
-  etag         = filemd5("global/fonts/RobotoSlab-Regular.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.robotoslab-light-ttf
+  to   = aws_s3_object.global["fonts/RobotoSlab-Light.ttf"]
 }
 
-resource "aws_s3_object" "robotoslab-thin-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/RobotoSlab-Thin.ttf"
-  source       = "global/fonts/RobotoSlab-Thin.ttf"
-  etag         = filemd5("global/fonts/RobotoSlab-Thin.ttf")
-  content_type = "font/ttf"
-  tags         = local.s3_object_tags
+moved {
+  from = aws_s3_object.robotoslab-regular-ttf
+  to   = aws_s3_object.global["fonts/RobotoSlab-Regular.ttf"]
 }
 
-resource "aws_s3_object" "sylexiad-sans-thin-otf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/SylexiadSansThin.otf"
-  source       = "global/fonts/SylexiadSansThin.otf"
-  etag         = filemd5("global/fonts/SylexiadSansThin.otf")
-  content_type = "font/otf"
+moved {
+  from = aws_s3_object.robotoslab-thin-ttf
+  to   = aws_s3_object.global["fonts/RobotoSlab-Thin.ttf"]
 }
 
-resource "aws_s3_object" "sylexiad-sans-thin-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/SylexiadSansThin.ttf"
-  source       = "global/fonts/SylexiadSansThin.ttf"
-  etag         = filemd5("global/fonts/SylexiadSansThin.ttf")
-  content_type = "font/ttf"
+moved {
+  from = aws_s3_object.sylexiad-sans-thin-otf
+  to   = aws_s3_object.global["fonts/SylexiadSansThin.otf"]
 }
 
-resource "aws_s3_object" "sylexiad-sans-thin-bold-otf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/SylexiadSansThin-Bold.otf"
-  source       = "global/fonts/SylexiadSansThin-Bold.otf"
-  etag         = filemd5("global/fonts/SylexiadSansThin-Bold.otf")
-  content_type = "font/otf"
+moved {
+  from = aws_s3_object.sylexiad-sans-thin-ttf
+  to   = aws_s3_object.global["fonts/SylexiadSansThin.ttf"]
 }
 
-resource "aws_s3_object" "sylexiad-sans-thin-bold-ttf" {
-  bucket       = aws_s3_bucket.global-jarombek-io.id
-  key          = "fonts/SylexiadSansThin-Bold.ttf"
-  source       = "global/fonts/SylexiadSansThin-Bold.ttf"
-  etag         = filemd5("global/fonts/SylexiadSansThin-Bold.ttf")
-  content_type = "font/ttf"
+moved {
+  from = aws_s3_object.sylexiad-sans-thin-bold-otf
+  to   = aws_s3_object.global["fonts/SylexiadSansThin-Bold.otf"]
+}
+
+moved {
+  from = aws_s3_object.sylexiad-sans-thin-bold-ttf
+  to   = aws_s3_object.global["fonts/SylexiadSansThin-Bold.ttf"]
 }
