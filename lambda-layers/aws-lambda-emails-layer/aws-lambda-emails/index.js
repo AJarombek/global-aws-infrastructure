@@ -61,10 +61,9 @@ async function inlineCss(html, css) {
     await cssInlineReady;
     return cssInline.inline(html, {
         extraCss: css,
-        inlineStyleTags: false,
-        keepStyleTags: true,
-        keepLinkTags: true,
-        loadRemoteStylesheets: false
+        styleTags: 'keep',
+        linkTags: 'keep',
+        keepUninlinedCss: 'none'
     });
 }
 
